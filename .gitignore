@@ -1,0 +1,17 @@
+# Secrets(APIs)
+.env
+
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Raw XML,outputs
+*.xml
+data/raw/
+outputs/
+
+# OS files
+.DS_Store
