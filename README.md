@@ -36,7 +36,7 @@ The entire workflow is reproducible and runs from raw data ingestion to signal g
   - Wind generation
   - Solar generation
 
-All data used is publicly accessible.
+All data used is publicly accessible and data is hourly and handled with proper CET/CEST timezone alignment.
 
 ### Fundamental Drivers
 
@@ -67,7 +67,8 @@ Timezone handling is CET/CEST aware and aligned across datasets.
   - RMSE
   - Tail MAE (Top 10% price hours)
 
-The model is a structural linear regression driven by residual load and seasonal features.
+The model produces a next-day hourly fair value distribution.
+It is a structural linear regression driven by residual load and seasonal features.
 
 ---
 
@@ -81,25 +82,29 @@ The pipeline:
 4. Compares fair value vs recent market level  
 5. Generates a directional prompt signal:
 
-- Bullish → Market undervalued  
-- Bearish → Market overvalued  
+The next-day average fair value is compared to the recent 24-hour market average.
+
+Signal logic:
+
+- Fair value > market → bullish prompt bias  
+- Fair value < market → bearish prompt bias 
 
 This framework demonstrates DA → curve-relevant translation logic without using forward price data.
 
 ---
 
-## AI Integration
+## AI Integration (Programmatic)
 
-A programmatic LLM component is integrated via API.
+A programmatic LLM component generates a short desk-style market note.
 
-It:
+The system:
 
-- Consumes structured model metrics
-- Generates concise desk-style market commentary
-- Uses only computed numerical inputs (no invented data)
-- Logs prompt, inputs, and output for auditability
+- Consumes structured model outputs only  
+- Uses no invented values  
+- Logs prompts and responses for auditability  
+- Handles secrets(APIs) via environment variables  
 
-Secrets(API) are handled via environment variables and are never committed.
+This reduces manual reporting time while maintaining control and traceability.
 
 ---
 
@@ -140,8 +145,8 @@ power_forecast/
 ### 1. Clone Repository
 
 ```bash
-git clone <repo-url>
-cd power_forecast
+git clone https://github.com/ManishGupta-05/german-power-fair-value-engine.git
+cd german-power-fair-value-engine
 ```
 
 ### 2. Create Virtual Environment
@@ -194,7 +199,7 @@ This will pipeline automatically:
 3. Merge datasets and compute residual load  
 4. Run QA checks (coverage, duplicates, missingness)  
 5. Engineer time-series features  
-6. Train and validate the regression model  
+6. Train and validate the model  
 7. Generate evaluation plots  
 8. Forecast next-day hourly fair value  
 9. Produce prompt positioning signal  
@@ -224,12 +229,12 @@ outputs/
 
 This project demonstrates:
 
-- Public data ingestion and timezone alignment  
+- Public data ingestion and timezone(DST) alignment  
 - Structured data QA reporting  
 - Time-series appropriate validation  
 - Tail-aware performance evaluation  
 - Fundamental fair value modelling  
-- DA → curve signal translation  
+- Prompt curve signal translation
 - Controlled programmatic AI integration  
 
 The pipeline is modular, reproducible, and aligned with trading desk workflows.
